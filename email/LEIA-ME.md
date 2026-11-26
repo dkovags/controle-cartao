@@ -4,7 +4,7 @@ O CPC é um site estático; quem envia o e-mail é um pequeno script na sua cont
 (gratuito, até 100 e-mails por dia, enviados do seu próprio Gmail).
 
 **Como funciona:** cada alteração entra numa fila **por usuário**. A primeira operação de um
-usuário abre a janela de **8 horas** dele; ao fim dela, todas as operações que ele fez no
+usuário abre a janela de **6 horas** dele; ao fim dela, todas as operações que ele fez no
 período saem num **único e-mail** com o nome dele, e a fila dele recomeça vazia. Cada
 usuário tem a sua janela independente. Para enviar antes, rode `enviarAgora` no editor. Para mudar o intervalo,
 altere `JANELA_HORAS`.

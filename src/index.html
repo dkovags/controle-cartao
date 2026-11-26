@@ -190,7 +190,7 @@ function opsData(a,b){
   return ops;
 }
 // Envio para o Apps Script que dispara o e-mail ao administrador (configurado em EMAIL_HOOK)
-const EMAIL_HOOK="";const EMAIL_TOKEN="cpc-7f3a9c2e";
+const EMAIL_HOOK="https://script.google.com/macros/s/AKfycbwVHq1wORm62By8UVASKHEQrKI3NaQ9mbEBBz2Hc1v0hNZCjrr3VE5Hpjg6pDNrmJk/exec";const EMAIL_TOKEN="cpc-7f3a9c2e";
 function notifyEmail(ops,who){
   if(!EMAIL_HOOK||!ops.length)return;
   try{fetch(EMAIL_HOOK,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:EMAIL_TOKEN,ambiente:IS_HML?"homologação":"produção",usuario:who,quando:new Date().toISOString(),ops})}).catch(()=>{});}catch{}

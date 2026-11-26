@@ -1,7 +1,7 @@
 /**
  * CPC – resumo por e-mail das inclusões, alterações e exclusões.
  *
- * O app envia cada gravação para cá (doPost). A janela de 8 horas é POR USUÁRIO: a
+ * O app envia cada gravação para cá (doPost). A janela de 6 horas é POR USUÁRIO: a
  * primeira operação de um usuário abre a janela dele (gatilho de tempo); tudo o que ele
  * fizer nesse intervalo fica na fila e, ao fim, sai num único e-mail com o nome dele
  * (compras em vermelho, baixas em verde). Cada usuário tem a sua janela independente.
@@ -12,7 +12,7 @@
 const PROJETO = 'cartao-491a2';
 const DESTINATARIOS = ['kovags@gmail.com'];
 const TOKEN = 'cpc-7f3a9c2e';                  // deve ser igual a EMAIL_TOKEN no app
-const JANELA_HORAS = 8;
+const JANELA_HORAS = 6;
 const PREFIXO = 'op_';                         // itens da fila em Propriedades do script
 
 function doPost(e) {
@@ -27,7 +27,7 @@ function doPost(e) {
 
 const chaveUsuario = u => String(u || 'desconhecido').toLowerCase().replace(/[^a-z0-9]/g, '_');
 
-// Guarda na fila do usuário e, se for a primeira operação dele na janela, agenda o envio para daqui a 8 horas
+// Guarda na fila do usuário e, se for a primeira operação dele na janela, agenda o envio para daqui a 6 horas
 function enfileirar(item) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -45,7 +45,7 @@ function enfileirar(item) {
   } finally { lock.releaseLock(); }
 }
 
-// Executado pelos gatilhos: envia o resumo de cada usuário cuja janela de 8 horas terminou
+// Executado pelos gatilhos: envia o resumo de cada usuário cuja janela de 6 horas terminou
 function enviarLote(e) { enviarJanelas(false, e && e.triggerUid); }
 /** Envia agora o que estiver na fila de todos os usuários, sem esperar as janelas. */
 function enviarAgora() { enviarJanelas(true); }
@@ -126,6 +126,9 @@ function destinatarios() {
     return lista.length ? lista : DESTINATARIOS;
   } catch (err) { console.warn('Usando DESTINATARIOS: ' + err); return DESTINATARIOS; }
 }
+
+/** Rode pelo editor para autorizar sem enviar e-mail: mostra no registro quem recebe os resumos. */
+function conferirDestinatarios() { console.log('Destinatários: ' + destinatarios().join(', ')); }
 
 /** Rode uma vez pelo editor para autorizar (e-mail e gatilhos) e receber um resumo de exemplo. */
 function testarEnvio() {
