@@ -854,6 +854,7 @@ function App(){
       if(u){
         let a=null;try{a=await resolveAccess(u.email);}catch(e){setAuthError("Não foi possível verificar o acesso: "+(e.code||e.message||e));auth.signOut();setUser(null);setRole(null);setAuthLoading(false);return;}
         if(a){setAccess(a);setUser(u);setRole(a.perfil);setAuthError(null);}
+        if(a){try{if(window.registrar)window.registrar("entrou no CPC",{usuario:u.email});}catch(e){}}
         else{setAuthError("Acesso não autorizado para "+u.email);auth.signOut();setUser(null);setRole(null);setAccess(null);}
       }else{setUser(null);setRole(null);setAccess(null);}
       setAuthLoading(false);
@@ -1742,5 +1743,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(<App />);
 <script>
 if(!location.pathname.includes('/homolog/')&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
+<!-- registro de acessos do portal kovags (aparece na área restrita do portal) -->
+<script src="https://kovags.com/portal/registro.js?v=1"></script>
 </body>
 </html>
