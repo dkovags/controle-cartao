@@ -854,7 +854,7 @@ function App(){
       if(u){
         let a=null;try{a=await resolveAccess(u.email);}catch(e){setAuthError("Não foi possível verificar o acesso: "+(e.code||e.message||e));auth.signOut();setUser(null);setRole(null);setAuthLoading(false);return;}
         if(a){setAccess(a);setUser(u);setRole(a.perfil);setAuthError(null);}
-        if(a){try{if(window.registrar)window.registrar("entrou no CPC",{usuario:u.email});}catch(e){}}
+        if(a){/* registro de acessos com o ID token do Firebase: o servidor do portal confere o e-mail */const reg=t=>{try{if(window.registrar)window.registrar("entrou no CPC",t?{usuario:u.email,token_firebase:t}:{usuario:u.email});}catch(e){}};u.getIdToken().then(reg,()=>reg(""));}
         else{setAuthError("Acesso não autorizado para "+u.email);auth.signOut();setUser(null);setRole(null);setAccess(null);}
       }else{setUser(null);setRole(null);setAccess(null);}
       setAuthLoading(false);
