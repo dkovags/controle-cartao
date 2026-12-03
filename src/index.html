@@ -192,7 +192,7 @@ function opsData(a,b){
   return ops;
 }
 // Envio para o Apps Script que dispara o e-mail ao administrador (configurado em EMAIL_HOOK)
-const EMAIL_HOOK="";const EMAIL_TOKEN="cpc-7f3a9c2e";
+const EMAIL_HOOK="https://script.google.com/macros/s/AKfycbwVHq1wORm62By8UVASKHEQrKI3NaQ9mbEBBz2Hc1v0hNZCjrr3VE5Hpjg6pDNrmJk/exec";const EMAIL_TOKEN="cpc-7f3a9c2e";
 function notifyEmail(ops,who){
   if(!EMAIL_HOOK||!ops.length)return;
   try{fetch(EMAIL_HOOK,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:EMAIL_TOKEN,ambiente:IS_HML?"homologação":"produção",usuario:who,quando:new Date().toISOString(),ops})}).catch(()=>{});}catch{}
@@ -617,7 +617,7 @@ function Usuarios({user}){
   const pNome=id=>(pf.find(p=>p.id===id)||{}).nome||id;
   const run=async(fn,changes)=>{setErr("");setBusy(true);try{await fn();await logAdmin(changes,me);}catch(e){setErr(String(e.message||e));}setBusy(false);};
   const salvarU=u=>{const e=edit[u.id];const ch=[];if(e.nome!==u.nome)ch.push(`nome: ${u.nome} → ${e.nome}`);if(e.perfil!==u.perfil)ch.push(`perfil: ${pNome(u.perfil)} → ${pNome(e.perfil)}`);if(e.ativo!==u.ativo)ch.push(e.ativo?"reativado":"desativado");if(e.recebeEmail!==u.recebeEmail)ch.push(e.recebeEmail?"passa a receber e-mail":"deixa de receber e-mail");
-    return run(async()=>{await fdb.doc(`${DOC_PATH}/usuarios/${u.id}`).set({...u,...e,id:undefined,alteradoEm:new Date().toISOString(),alteradoPor:me},{merge:true});setEdit(x=>{const n={...x};delete n[u.id];return n;});},[`Usuário ${u.id} alterado: ${ch.join("; ")}`]);};
+    return run(async()=>{await fdb.doc(`${DOC_PATH}/usuarios/${u.id}`).set({...(({id,...resto})=>resto)({...u,...e}),alteradoEm:new Date().toISOString(),alteradoPor:me},{merge:true});setEdit(x=>{const n={...x};delete n[u.id];return n;});},[`Usuário ${u.id} alterado: ${ch.join("; ")}`]);};
   const incluir=()=>{const email=novo.email.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return setErr("Informe um e-mail válido.");if(us.some(u=>u.id===email))return setErr("Esse e-mail já está cadastrado.");
     return run(async()=>{await fdb.doc(`${DOC_PATH}/usuarios/${email}`).set({nome:novo.nome.trim()||email,perfil:novo.perfil,ativo:novo.ativo,recebeEmail:novo.recebeEmail,criadoEm:new Date().toISOString(),criadoPor:me});setNovo({email:"",nome:"",perfil:"editor",ativo:true,recebeEmail:false});},[`Usuário incluído: ${email} (${pNome(novo.perfil)})`]);};
   const excluirU=u=>{if(!confirm(`Excluir o acesso de ${u.id}?`))return;run(()=>fdb.doc(`${DOC_PATH}/usuarios/${u.id}`).delete(),[`Usuário excluído: ${u.id} (${pNome(u.perfil)})`]);};
@@ -856,6 +856,7 @@ function App(){
       if(u){
         let a=null;try{a=await resolveAccess(u.email);}catch(e){setAuthError("Não foi possível verificar o acesso: "+(e.code||e.message||e));auth.signOut();setUser(null);setRole(null);setAuthLoading(false);return;}
         if(a){setAccess(a);setUser(u);setRole(a.perfil);setAuthError(null);}
+        if(a){/* registro de acessos com o ID token do Firebase: o servidor do portal confere o e-mail */const reg=t=>{try{if(window.registrar)window.registrar("entrou no CPC",t?{usuario:u.email,token_firebase:t}:{usuario:u.email});}catch(e){}};u.getIdToken().then(reg,()=>reg(""));}
         else{setAuthError("Acesso não autorizado para "+u.email);auth.signOut();setUser(null);setRole(null);setAccess(null);}
       }else{setUser(null);setRole(null);setAccess(null);}
       setAuthLoading(false);
@@ -1745,5 +1746,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(<App />);
 <script>
 if(!location.pathname.includes('/homolog/')&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
+<!-- registro de acessos do portal kovags (aparece na área restrita do portal) -->
+<script src="https://kovags.com/portal/registro.js?v=1"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
-const CACHE_NAME = 'scpc-v1';
+const CACHE_NAME = 'scpc-v2';
 const URLS_TO_CACHE = [
-  '/controle-cartao/',
-  '/controle-cartao/index.html',
-  '/controle-cartao/manifest.json',
-  '/controle-cartao/icon-192.png',
-  '/controle-cartao/icon-512.png'
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', e => {
