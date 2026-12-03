@@ -48,6 +48,8 @@ function faturaDoPgto(dt){if(!dt||!isValidDate(dt))return null;const[d,m,y]=dt.s
 const escolheFatura=(dt,atual)=>{const s=faturaDoPgto(dt);if(!s||s===atual)return atual;return confirm(`Pela data do pagamento (${dt}), esta baixa é da fatura de ${s} (pagamentos até o dia ${VENC_DIA} valem para a fatura do mês; depois, para a do mês seguinte).\n\nOK: lançar na fatura de ${s}\nCancelar: lançar na fatura de ${atual}`)?s:atual;};
 function SugFatura({dt,atual,usar}){const s=faturaDoPgto(dt);
   return(<div style={{fontSize:10,margin:"0 0 8px",color:Z.tx2}}>Fatura: <b style={{color:Z.ac}}>{atual}</b>{s&&s!==atual&&<span style={{color:Z.yl}}> · pela data do pagamento, a fatura sugerida é <b>{s}</b> <button type="button" onClick={()=>usar(s)} style={{background:Z.yl,color:"#111",border:"none",borderRadius:4,padding:"2px 8px",fontSize:10,fontWeight:700,cursor:"pointer",marginLeft:4}}>Usar {s}</button></span>}</div>);}
+// logo do kovags.com (o mesmo símbolo do site)
+const KovagsLogo=({h=20})=>(<svg viewBox="-4 10 260 100" height={h} width={Math.round(h*2.6)} fill="none" strokeWidth="20" strokeLinecap="round" aria-hidden="true"><path d="M80 24H18Q8 24 8 34V86Q8 96 18 96H80" stroke="#e8893a"/><circle cx="110" cy="60" r="38" stroke="#3aa58c"/><path d="M140 96 166 24 192 96 218 24 244 96" stroke="#9a6fd0" strokeLinejoin="round"/></svg>);
 const bxAtivas=bx=>Object.fromEntries(Object.entries(bx||{}).map(([m,l])=>[m,(l||[]).filter(ativo)]));
 function cmk(){const n=brHoje();return`${MN[n.m-1]}/${n.y}`;}
 function fB(v){if(v==null||isNaN(v))return"R$ 0,00";const n=Object.is(v,-0)||Math.abs(v)<0.005?0:v;return"R$ "+n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -935,6 +937,7 @@ function App(){
       </button>
       {authError&&<div style={{marginTop:16,padding:10,background:`${Z.rd}15`,border:`1px solid ${Z.rd}30`,borderRadius:8,color:Z.rd,fontSize:11}}>{authError}</div>}
       <p style={{color:Z.tx3,fontSize:10,marginTop:20}}>Acesso restrito a usuários autorizados</p>
+      <a href="https://kovags.com" target="_blank" rel="noopener" title="kovags.com" style={{display:"inline-flex",alignItems:"center",gap:8,marginTop:18,textDecoration:"none",color:Z.tx2}}><KovagsLogo h={18}/><span style={{fontFamily:"Inter,Outfit,sans-serif",fontSize:19,fontWeight:700,letterSpacing:"-.05em",color:Z.tx}}>kovags<span style={{color:"#3aa58c"}}>.</span></span></a>
     </div>
   </div>);
 
