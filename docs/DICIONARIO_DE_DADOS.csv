@@ -7,6 +7,7 @@ AMBIENTE;history;Histórico;texto (JSON de lista);lista de ALTERACAO;sim;—;[];
 AMBIENTE;incOk;Inconsistências tratadas;texto (JSON de objeto);{ chave: TRATAMENTO };não;—;{};"{""…|p51"":{…}}";Só o admin altera pelo app.
 AMBIENTE;ajustes;Ajustes de inconsistência;texto (JSON de objeto);"{ ""Mês/AAAA"": [AJUSTE] }";não;—;{};"{""Outubro/2026"":[…]}";Somados à fatura do mês.
 AMBIENTE;corr;Correções decididas;texto (JSON de objeto);{ pacote: DECISAO_CORRECAO };não;—;{};"{""2026-10-17-teste-na"":{…}}";Só o admin decide pelo app.
+AMBIENTE;saldoAcumFixo;Saldos acumulados fixos;texto (JSON de objeto);"{ ""Mês/AAAA"": número }";não;—;{};"{""Fevereiro/2026"":0.57}";"Saldos de Agosto/2023 a Fevereiro/2026 vindos da planilha; o saldo dos meses seguintes é calculado a partir do último. Só alterado por migração; a gravação do app preserva o campo."
 AMBIENTE;updatedAt;Última alteração;texto;ISO 8601 UTC;sim;—;—;2026-10-17T16:29:13.118Z;Atualizado só quando os dados mudam de fato.
 AMBIENTE;rev;Versão do documento;inteiro;≥ 0;sim;—;0;42;"Incrementado a cada gravação; gravação recusada se outro aparelho gravou antes (conflito)."
 COMPRA;id;Identificador da compra;número inteiro;milissegundos desde 1970 (ou 1–119 nos registros importados);sim;PK;Date.now() na inclusão;1792101424257;"Único no ambiente; não muda."

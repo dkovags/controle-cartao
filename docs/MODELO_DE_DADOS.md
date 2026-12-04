@@ -38,6 +38,7 @@ erDiagram
         string incOk "JSON: { chave: Tratamento }"
         string corr "JSON: { idPacote: Decisao } (menu Correções)"
         string ajustes "JSON: { mes: Ajuste[] }"
+        string saldoAcumFixo "JSON: { mes: saldo } (Agosto/2023 a Fevereiro/2026)"
         string updatedAt "ISO 8601, última alteração real"
         int rev "versão, sobe 1 a cada gravação"
     }
