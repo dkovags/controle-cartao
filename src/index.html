@@ -678,7 +678,7 @@ function Usuarios({user}){
 }
 
 
-// ─── CORREÇÕES PREPARADAS PELO CLAUDE: pacotes em /correcoes, aplicados pelo admin com um toque ───
+// ─── CORREÇÕES PREPARADAS PELO CLAUDE: pacotes no Firestore (data/<ambiente>/correcoes), aplicados pelo admin com um toque ───
 // Cada operação traz o valor esperado ("de"); se o registro mudou desde que o pacote foi preparado, ela fica em conflito.
 const sameFields=(obj,de)=>obj&&Object.keys(de||{}).every(k=>JSON.stringify(obj[k])===JSON.stringify(de[k]));
 function planCorrecao(pk,ps,baixas){
@@ -698,10 +698,11 @@ function planCorrecao(pk,ps,baixas){
   });
   return{itens,ok:itens.length>0&&itens.every(i=>i.ok),ps:P,baixas:B};
 }
-function useCorrecoes(){
+function useCorrecoes(ativo){
+  // Pacotes ficam no Firestore (data/<ambiente>/correcoes), protegidos pelas regras; não são mais arquivos do site
   const[list,setList]=useState(null);
-  useEffect(()=>{const base=new URL(IS_HML?"../correcoes/":"correcoes/",location.href).href;const amb=IS_HML?"homolog":"main";
-    fetch(base+"index.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(async idx=>{const out=[];for(const it of idx){if(it.ambiente&&it.ambiente!=="ambos"&&it.ambiente!==amb)continue;try{const r=await fetch(base+it.arquivo,{cache:"no-store"});if(r.ok)out.push(await r.json());}catch{}}setList(out);}).catch(()=>setList([]));},[]);
+  useEffect(()=>{if(!ativo)return;const fdb=initFB();if(!fdb){setList([]);return;}
+    return fdb.collection(`${DOC_PATH}/correcoes`).onSnapshot(q=>setList(q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.criadoEm||"").localeCompare(String(b.criadoEm||"")))),()=>setList([]));},[ativo]);
   return list;
 }
 function Correcoes({list,ps,baixas,setPs,setBaixas,corr,setCorr,user,tt}){
@@ -846,7 +847,7 @@ function App(){
   const[tab,setTab]=useState("dashboard");const[sm,setSm]=useState(cmk());const[sf,setSf]=useState(false);const[ep,setEp]=useState(null);const[sr,setSr]=useState("");const[toast,setToast]=useState(null);
   CUR_EMAIL=user?.email||"";
   const lojasList=useMemo(()=>[...new Set(ps.map(p=>p.loja))],[ps]);
-  const P=access?.perms||{};const corrList=useCorrecoes();const corrPend=(corrList||[]).filter(k=>!corr[k.id]).length;const isAdmin=access?.perfil==="admin";const canEdit=!!P.editar;
+  const P=access?.perms||{};const corrList=useCorrecoes(access?.perfil==="admin");const corrPend=(corrList||[]).filter(k=>!corr[k.id]).length;const isAdmin=access?.perfil==="admin";const canEdit=!!P.editar;
 
   // Listen to auth state
   useEffect(()=>{

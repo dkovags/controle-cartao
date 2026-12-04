@@ -34,6 +34,12 @@ service cloud.firestore {
         }
       }
 
+      // Pacotes de correção preparados pelo Claude (menu Correções): só quem gere usuários lê; só o administrador fixo grava
+      match /correcoes/{c} {
+        allow read:  if pode(amb, 'usuarios');
+        allow write: if adminFixo();
+      }
+
       // Cadastro de usuários e perfis: todos leem (o app precisa saber o próprio perfil);
       // só quem tem a permissão "Gerir usuários" altera
       match /usuarios/{u} {

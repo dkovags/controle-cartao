@@ -23,6 +23,7 @@ erDiagram
     AMBIENTE ||--o{ AJUSTE : "ajustes (por mês de fatura)"
     TRATAMENTO ||--o| AJUSTE : "key"
     AMBIENTE ||--o{ ANEXO : "subcoleção anexos"
+    AMBIENTE ||--o{ CORRECAO : "subcoleção correcoes"
     AMBIENTE ||--o{ USUARIO : "subcoleção usuarios"
     AMBIENTE ||--o{ PERFIL : "subcoleção perfis"
     PERFIL ||--o{ USUARIO : "perfil"
@@ -248,11 +249,11 @@ Perfis iniciais:
 - As regras do Firestore (`firestore.rules`) consultam essas mesmas fichas para liberar leitura e gravação.
 - Alterações de cadastro entram no histórico do ambiente.
 
-## Correções preparadas pelo Claude (pasta `correcoes/` + campo `corr`)
+## Correções preparadas pelo Claude (subcoleção `correcoes` + campo `corr`)
 
-Correções de dados são preparadas como arquivos JSON na pasta `correcoes/` do repositório
-(publicada com o site) e listadas em `correcoes/index.json`, cada uma com o ambiente a que se
-destina (`main`, `homolog` ou `ambos`). No menu **Correções** (só administrador), cada pacote
+Correções de dados são preparadas como documentos da subcoleção `correcoes` de cada ambiente
+(`data/main/correcoes/<id>` ou `data/homolog/correcoes/<id>`), que só o administrador fixo grava e só
+quem gere usuários lê. Até 04/12/2026 eram arquivos JSON publicados com o site. No menu **Correções** (só administrador), cada pacote
 mostra o antes e o depois; ao **Aplicar** ou **Recusar**, a decisão fica em `corr`:
 
 ```json
@@ -262,7 +263,7 @@ mostra o antes e o depois; ao **Aplicar** ou **Recusar**, a decisão fica em `co
 
 Cada operação do pacote confere o valor esperado (`de`) antes de alterar; se o registro mudou,
 o pacote fica bloqueado. Operações: `compra.alterar`, `compra.incluir`, `compra.excluir`,
-`loja.renomear`, `baixa.alterar`, `baixa.incluir`, `baixa.excluir` (detalhes em `correcoes/LEIA-ME.md`).
+`loja.renomear`, `baixa.alterar`, `baixa.incluir`, `baixa.excluir` (detalhes em `docs/CORRECOES.md`).
 A alteração é gravada com o login de quem aplicou e registrada no histórico.
 
 ## Notificação por e-mail

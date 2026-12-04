@@ -5,8 +5,7 @@
 deployment:
   tasks:
     - export DEST=/home/kovagsco/cpc.kovags.com
-    - /bin/mkdir -p $DEST/homolog $DEST/ocr $DEST/correcoes
+    - /bin/mkdir -p $DEST/homolog $DEST/ocr
     - /bin/cp index.html manifest.json sw.js icon-192.png icon-512.png $DEST/
     - /bin/cp homolog/index.html $DEST/homolog/
     - /bin/cp -R ocr/. $DEST/ocr/
-    - /bin/cp correcoes/*.json $DEST/correcoes/
