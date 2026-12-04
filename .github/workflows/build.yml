@@ -1,0 +1,51 @@
+# Gera as páginas publicadas a partir de src/index.html (npm run build), sem precisar de Node na máquina de quem edita.
+# - Toda alteração em src/index.html enviada ao main atualiza só a homologação (homolog/index.html).
+# - Produção (index.html) só muda quando alguém roda este fluxo à mão, em Actions → Build → Run workflow, escolhendo "producao".
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths: [src/index.html, build.js]
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: Ambiente a publicar
+        type: choice
+        options: [homologacao, producao]
+        default: homologacao
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
+      - name: Publica só o ambiente escolhido
+        env:
+          AMBIENTE: ${{ github.event.inputs.ambiente || 'homologacao' }}
+        run: |
+          if [ "$AMBIENTE" = "producao" ]; then
+            git checkout -- homolog/index.html
+            ARQ=index.html; MSG="Publica em produção (build automático)"
+          else
+            git checkout -- index.html
+            ARQ=homolog/index.html; MSG="Homologação (build automático)"
+          fi
+          if git diff --quiet -- "$ARQ"; then echo "Nada mudou em $ARQ"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add "$ARQ"
+          git commit -m "$MSG: $(git log -1 --format=%s -- src/index.html)"
+          git push
