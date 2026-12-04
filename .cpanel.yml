@@ -1,0 +1,12 @@
+# Publicação do CPC pelo cPanel (Git Version Control → "Deploy HEAD Commit"), no subdomínio cpc.kovags.com.
+# Só as páginas geradas e os arquivos que o app usa vão para o site; código-fonte, documentação e scripts ficam de fora.
+# A raiz do subdomínio no cPanel deve ser /home/kovagsco/cpc.kovags.com.
+---
+deployment:
+  tasks:
+    - export DEST=/home/kovagsco/cpc.kovags.com
+    - /bin/mkdir -p $DEST/homolog $DEST/ocr $DEST/correcoes
+    - /bin/cp index.html manifest.json sw.js icon-192.png icon-512.png $DEST/
+    - /bin/cp homolog/index.html $DEST/homolog/
+    - /bin/cp -R ocr/. $DEST/ocr/
+    - /bin/cp correcoes/*.json $DEST/correcoes/
