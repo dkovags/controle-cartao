@@ -20,6 +20,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
 <style>* { margin: 0; padding: 0; box-sizing: border-box; } body { background: #080810; }</style>
+<script>
+// Registro de acessos: o registro.js do portal só carrega no fim da página. Até lá, window.registrar guarda os eventos
+// numa fila, que é enviada quando o script carrega; assim o "entrou no CPC" não se perde quando o login termina antes.
+window.__regFila=[];window.registrar=function(){window.__regFila.push(arguments);};
+</script>
 </head>
 <body>
 <div id="root"></div>
@@ -57,6 +62,6 @@
 if(!location.pathname.includes('/homolog/')&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
 </script>
 <!-- registro de acessos do portal kovags (aparece na área restrita do portal) -->
-<script src="https://kovags.com/portal/registro.js?v=1"></script>
+<script src="https://kovags.com/portal/registro.js?v=1" onload="var f=window.__regFila||[];window.__regFila=[];for(var i=0;i<f.length;i++)try{window.registrar.apply(null,f[i]);}catch(e){}"></script>
 </body>
 </html>
