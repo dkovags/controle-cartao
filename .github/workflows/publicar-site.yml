@@ -1,0 +1,55 @@
+# Publica o site do CPC (só as páginas geradas e os arquivos que o app usa) no repositório público dkovags/cpc-site,
+# que é servido pelo GitHub Pages em cpc.kovags.com. O código-fonte, a documentação e o histórico ficam só neste
+# repositório, que é privado.
+# Precisa do segredo SITE_TOKEN: token de acesso (fine-grained) com permissão "Contents: Read and write" só no cpc-site.
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+    paths: [index.html, homolog/index.html, manifest.json, sw.js, icon-192.png, icon-512.png, 'ocr/**', .github/workflows/publicar-site.yml]
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      SITE_TOKEN:
+        required: false
+
+concurrency:
+  group: publicar-site
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confere o token
+        id: token
+        env:
+          SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
+        run: |
+          if [ -z "$SITE_TOKEN" ]; then echo "SITE_TOKEN não configurado: nada publicado."; echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ok == 'true'
+        with:
+          ref: main
+      - name: Monta o site
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          mkdir -p dist/homolog
+          cp index.html manifest.json sw.js icon-192.png icon-512.png dist/
+          cp homolog/index.html dist/homolog/
+          cp -R ocr dist/ocr
+          echo "cpc.kovags.com" > dist/CNAME
+          touch dist/.nojekyll
+      - name: Envia para o cpc-site
+        if: steps.token.outputs.ok == 'true'
+        env:
+          SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
+        run: |
+          cd dist
+          git init -q -b main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Site do CPC gerado de dkovags/controle-cartao@${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${SITE_TOKEN}@github.com/dkovags/cpc-site.git" main

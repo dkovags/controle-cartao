@@ -1,5 +1,6 @@
 # Gera as páginas publicadas a partir de src/index.html (npm run build), sem precisar de Node na máquina de quem edita.
 # - Toda alteração em src/index.html enviada ao main atualiza só a homologação (homolog/index.html).
+# - Depois de cada build, o site é publicado no repositório público dkovags/cpc-site (fluxo "Publicar site").
 # - Produção (index.html) só muda quando alguém roda este fluxo à mão, em Actions → Build → Run workflow, escolhendo "producao".
 name: Build
 
@@ -52,3 +53,10 @@ jobs:
           git commit -m "$MSG: $(git log -1 --format=%s -- src/index.html)"
           git pull --rebase origin main   # outro commit pode ter chegado durante o build
           git push
+
+  # Commits feitos pelo próprio Actions não disparam outros fluxos: publica o site aqui mesmo
+  publicar:
+    needs: build
+    uses: ./.github/workflows/publicar-site.yml
+    secrets:
+      SITE_TOKEN: ${{ secrets.SITE_TOKEN }}
