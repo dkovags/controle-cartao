@@ -881,6 +881,8 @@ function App(){
   };
   useEffect(()=>{if(!user||!role)return;
     if(!initFB()){(async()=>{const d=await ldLocal();const x=d||{purchases:[],people:{},baixas:{},updatedAt:null,rev:0,history:[],incOk:{},corr:{},ajustes:{}};revRef.current=-1;applyRemote(x);})();return;}
+    // novo login na mesma página (sessão caiu e a pessoa entrou de novo): a versão já vista não pode impedir a carga
+    revRef.current=-1;setOk(false);
     let unsub=null,cancel=false;
     (async()=>{try{const ref=await prepDoc();if(cancel)return;
       unsub=ref.onSnapshot(snap=>{
